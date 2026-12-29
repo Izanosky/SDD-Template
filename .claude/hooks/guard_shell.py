@@ -19,6 +19,8 @@ Y lo que no tiene vuelta atras (idea de safety-guard de ECC): reescribir la
 historia (.claude/rules/flujo.md, Reglas duras) y matar procesos por nombre. Leccion del
 piloto: un `taskkill /IM node.exe` mato todos los node de la maquina.
 
+Y antes de vaciar una base de datos, pregunta (borra_datos).
+
 Exit 2 = bloqueado; el motivo va por stderr y lo lee el agente.
 """
 import json
@@ -210,6 +212,38 @@ def _descarta_cambios(tramo: list[str]) -> bool:
     return "stash" in t and ("drop" in t or "clear" in t)
 
 
+_CLIENTES_BD = {"psql", "mysql", "mariadb", "sqlite3", "sqlcmd", "duckdb", "clickhouse-client",
+                "cockroach", "usql", "pgcli", "mycli"}
+_SQL_BORRA = re.compile(
+    r"\bdrop\s+(table|database|schema|view|index|column)\b|\btruncate\b"
+    r"|\bdelete\s+from\s+[^\s;]+(?![^;]*\bwhere\b)"
+    r"|\bupdate\s+[^\s;]+\s+set\b(?![^;]*\bwhere\b)", re.I)
+_ORDEN_BORRA = re.compile(
+    r"\bdropdb\b|\bprisma\s+migrate\s+reset\b|\bprisma\s+db\s+push\b.*--force-reset"
+    r"|\bsupabase\s+db\s+reset\b|\b(rails|rake)\s+db:(drop|reset|purge)\b"
+    r"|\bmanage\.py\s+flush\b|\bredis-cli\b.*\bflush(all|db)\b", re.I)
+_SOLO_TEXTO = {"echo", "printf", "cat", "grep", "egrep", "rg", "git", "gh"}
+
+
+def borra_datos(comando: str) -> bool:
+    """SQL destructivo hacia un cliente de base de datos, o una orden que la vacia.
+
+    Solo si hay un cliente en el comando: `grep "DROP TABLE"` o escribir una
+    migracion no borra nada. ATAJO: no ve lo que hay dentro de un fichero
+    (`psql -f x.sql`) ni lo que hace un script · la proteccion de verdad es que el
+    agente no tenga credenciales de produccion.
+    """
+    tramos = _tramos(comando)
+    if tramos is None:
+        tramos = [comando.split()]
+    if any(Path(t).stem.lower() in _CLIENTES_BD for tramo in tramos for t in tramo
+           if Path(tramo[0]).stem.lower() not in _SOLO_TEXTO):
+        if _SQL_BORRA.search(comando):
+            return True
+    return any(_ORDEN_BORRA.search(" ".join(tramo)) for tramo in tramos
+               if Path(tramo[0]).stem.lower() not in _SOLO_TEXTO)
+
+
 def _tramo_salta(tramo: list[str]) -> bool:
     if not _es_git(tramo):
         return False
@@ -253,6 +287,16 @@ def main() -> int:
         return 2
     razon = motivo(comando)
     if razon is None:
+        if borra_datos(comando):
+            # Pregunta en vez de bloquear: el hook no sabe si es la base de
+            # pruebas o la real, y vaciar la de pruebas es lo normal.
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "ask",
+                "permissionDecisionReason": (
+                    "Este comando borra o reescribe datos de una base de datos entera o de "
+                    "una tabla. Comprueba a cual se conecta antes de aprobarlo."),
+            }}))
         return 0
     print(f"Bloqueado por .claude/hooks/guard_shell.py: el comando {razon}. "
           "Los secretos no pasan por el contexto de un agente "

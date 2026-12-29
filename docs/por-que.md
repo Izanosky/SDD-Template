@@ -69,6 +69,12 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
   aparte compensa solo cuando la tarea supera lo que el modelo hace bien solo. Con un
   modelo mejor, quitaron los tramos y lo dejaron en una pasada al final [4]. Cognition
   defiende lo mismo: un hilo único por defecto [5].
+- **¿No es el revisor otro papel fijo?** El equipo de Claude aconseja evitar los agentes que
+  imitan un organigrama y la delegación obligatoria: en su prueba, obligar a delegar costó
+  un 55 % más [10]. En otra, con planificador, implementador, tester y revisor, se
+  gastaban más tokens en coordinarse que en trabajar [11]. Eso era la v2. El revisor no
+  está separado por su cargo, sino porque **no ha visto cómo se hizo el código**, que es el
+  uso que sí recomiendan. Si algún día deja de encontrar cosas, quítalo.
 - **El revisor tiene una lista cerrada de lo que bloquea** y debe decir cómo se reproduce.
   A quien le pides que encuentre problemas, siempre encuentra alguno [6].
 
@@ -78,6 +84,20 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
   herramientas de specs es que usan el mismo mazo para todo: en una prueba, un fallo
   pequeño acabó en 16 criterios de aceptación [7]. El nivel crítico no se opina: lo dicen
   las rutas de `verificar.toml`.
+
+### 7. Instrucciones que un modelo actual ya no necesita
+
+- **`/construir` dice cuándo está hecho, no cada paso.** Los pasos fijos están entre lo que
+  aconsejan quitar [10]. Con el guion anterior, Claude llegó a añadir un parámetro sin usar
+  solo para que un test fallara "por el motivo correcto". Al soltarlo, el mismo cambio pasó
+  de 103 s a 71 y 80 s (una pasada antes y dos después: un indicio, no una prueba).
+- **El revisor, en esfuerzo medio**, que es de donde aconsejan partir con Opus 5.6 [12]. Si
+  se le escapan cosas, súbelo antes de escribirle más instrucciones.
+- **Un "nunca" tiene que ser un bloqueo**, no una frase. "Nada destructivo sobre datos
+  reales" era la única regla dura sin comprobación: ahora el hook **pregunta** antes de un
+  `DROP`, un `TRUNCATE`, un `DELETE` sin `WHERE` o un `migrate reset`. No bloquea, porque no
+  sabe si la base es la de pruebas, y no ve lo que hay dentro de un script. Lo que protege de
+  verdad es que Claude no tenga credenciales de producción.
 
 ## Qué se conserva de la v2, y por qué
 
@@ -106,10 +126,11 @@ En el proyecto de prueba, repetir la verificación completa sin cambios pasó de
 - **No se ha medido la v3 contra la v2 en una feature real.** Lo de arriba es tamaño de
   instrucciones y comandos evitados, no calidad ni coste total.
 - **Lo probado es pequeño.** Con sesiones reales, en proyectos de juguete de un par de
-  ficheros: un cambio crítico con `/construir` (103 s, 0,63 $, aprobado a la primera
-  revisión) y una migración desde la v2 con `/migrar` (inventario, cambio de reglas y una
-  capacidad: 137 s, 1,73 $). Encontró las tres contradicciones entre spec y código que se
-  habían puesto a propósito. Un proyecto grande costará más y dará sorpresas.
+  ficheros: un cambio crítico con `/construir`, tres veces (entre 71 y 103 s, y entre 0,44 y
+  0,63 $, siempre aprobado a la primera revisión), y `/migrar` desde la v2 (inventario,
+  cambio de reglas y una capacidad: 137 s, 1,73 $). Encontró las tres contradicciones entre
+  spec y código que se habían puesto a propósito y, en otro proyecto, las adaptaciones
+  propias que había que conservar. Un proyecto grande costará más y dará sorpresas.
 - **No se ha probado** una revisión que rechace, ni `/arranque`, `/spec` y `/trampa` con una
   persona contestando.
 - **Los estudios tienen límites.** Uno encontró que los ficheros de contexto encarecen más
@@ -140,6 +161,9 @@ En el proyecto de prueba, repetir la verificación completa sin cambios pasó de
 7. [Understanding Spec-Driven Development](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) (B. Böckeler, 2025)
 8. [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) (ETH Zúrich, 2026)
 9. [On the Impact of AGENTS.md Files](https://arxiv.org/abs/2601.20404) (2026)
+10. [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (equipo de Claude, 2026)
+11. [Building multi-agent systems](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them) (Anthropic, 2026)
+12. [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) (equipo de Claude, 2026)
 
 También: [Harness engineering](https://openai.com/index/harness-engineering/) (OpenAI, 2026), de
 donde sale usar `CLAUDE.md` como mapa corto y pasar las normas al linter: probaron un único

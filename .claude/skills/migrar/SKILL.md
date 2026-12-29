@@ -1,6 +1,7 @@
 ---
 name: migrar
 description: Pasa un proyecto que ya existe (specs por feature, fichero de trampas, carpetas de progreso, un harness anterior) a esta forma de trabajo, por partes y sin perder nada.
+argument-hint: "[ruta de la plantilla clonada]"
 disable-model-invocation: true
 ---
 
@@ -10,17 +11,31 @@ El cambio de reglas se hace **de una vez**; las specs, **de una en una**, cuando
 Un commit por paso, en una rama. No cambies código de producto: solo tests, y solo donde
 se indica.
 
+Plantilla clonada, **fuera** del proyecto: `$ARGUMENTS` (si está vacío, pide la ruta). En
+el proyecto, de momento, solo hace falta esta skill: lo demás se trae en el paso 1.
+
 ## 0. Inventario, sin tocar nada
 
 Si hay una feature a medias, dilo lo primero: conviene cerrarla con las reglas viejas
 antes de empezar.
 
-Enseña al humano:
+**Lo que el proyecto ha adaptado.** Si su harness viene de una versión anterior de esta
+plantilla, compara cada pieza con su original: `git -C <plantilla> show 707f11c:<ruta>` es
+la v2. Lo que está igual se sustituye sin más. Lo que ha cambiado, o solo existe aquí, va
+en una tabla: qué cambia, qué problema resolvía, cómo lo resuelve la plantilla nueva y qué
+propones.
+
+- **Ya cubierto**: la nueva hace lo mismo. Se usa la nueva.
+- **Se lleva**: la nueva no lo tiene. Se añade donde toque.
+- **Se queda la suya**: lo resuelven distinto y la del proyecto funciona. Aquí gana la del
+  proyecto salvo motivo concreto: está probada en su código, y la plantilla no.
+
+Si no está claro qué problema resolvía, pregúntalo. Las normas de la empresa se quedan
+siempre.
+
+Enseña también al humano:
 
 - los documentos de specs, trampas, progreso y normas, con su tamaño;
-- **las piezas del harness anterior** y qué harías con cada una: se queda, se sustituye o
-  se retira. Todo lo que sea adaptación de este proyecto (un hook propio, una norma de la
-  empresa, un paso de su CI) se queda salvo que él diga lo contrario;
 - las **capacidades** que ves (lo que el software sabe hacer) y qué specs y trampas caen
   en cada una;
 - los hechos escritos en varios sitios que se contradicen;
@@ -33,8 +48,9 @@ Espera su sí a la lista de piezas y a la de capacidades. Todo lo demás cuelga 
 Dos formas de trabajo cargadas a la vez se contradicen, y Claude elige una al azar. Por
 eso esto no se hace a medias:
 
-1. Retira las reglas, los agentes y las skills anteriores que esta plantilla sustituye.
-   Mira también si `CLAUDE.md` las cita. Fusiona `.claude/settings.json`, sin pisarlo.
+1. Trae de la plantilla las piezas acordadas y retira las que sustituyen. Fusiona
+   `CLAUDE.md`, `.gitignore` y `.claude/settings.json`, sin pisarlos. Al final, ninguna
+   regla cargada debe citar algo que ya no existe.
 2. Mueve las specs viejas, con `git mv`, a `docs/specs-anteriores/`, y el fichero de
    trampas al lado. Así `specs/` contiene solo lo que ya es verdad comprobada.
 3. Añade a `CLAUDE.md`: "Lo que aún no está en `specs/` se describe en

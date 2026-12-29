@@ -67,9 +67,10 @@ de `uv python install`). En Windows, [Git for Windows](https://git-scm.com/downl
 
 - **Proyecto nuevo**: copia esta carpeta sin `.git`, ejecuta `git init`, abre Claude Code y
   escribe `/arranque`.
-- **Proyecto que ya existe**: en una rama, copia `.claude/`, `verificar.toml`, `PLAN.md` y
-  `specs/_ejemplo.md`. Si ya tienes `CLAUDE.md`, `.gitignore` o `.claude/settings.json`,
-  fusiónalos en vez de pisarlos. Después, `/migrar`.
+- **Proyecto que ya existe**: no copies la plantilla encima. Clónala en otra carpeta y, en
+  una rama del proyecto, copia solo `.claude/skills/migrar/`. Después, escribe
+  `/migrar <ruta de la plantilla>`: compara lo que tienes con lo nuevo, te enseña qué se
+  queda, y trae lo demás cuando dices que sí.
 
 La primera vez, Claude Code te pide confiar en la carpeta: hasta entonces no aplica los
 permisos de la plantilla.
@@ -78,11 +79,11 @@ permisos de la plantilla.
 
 | Pieza | Cuándo | Qué hace |
 |---|---|---|
-| `guard_shell.py` | antes de cada comando | bloquea leer secretos, reescribir la historia de git, descartar cambios sin commit y matar procesos por nombre |
+| `guard_shell.py` | antes de cada comando | bloquea leer secretos, reescribir la historia de git, descartar cambios sin commit y matar procesos por nombre; pregunta antes de vaciar una base de datos |
 | `guard_config.py` | antes de editar | pregunta si se toca la configuración del linter, de los tests o de la propia plantilla |
 | `verificar.sh --hook` | cuando Claude para | si has cambiado código y está en rojo, se lo devuelve una vez; si sigue en rojo, te avisa |
 
-Si un bloqueo sobra, ejecuta tú el comando. Para probar el verificador tras tocarlo:
+Si un bloqueo sobra, ejecuta tú el comando. Para probar el verificador y el hook tras tocarlos:
 `python -m unittest discover -s .claude/scripts`.
 
 ## La versión anterior

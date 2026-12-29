@@ -13,16 +13,19 @@ todo y a adivinar lo que aquí ya se sabe. Usa `Explore` si tienes que buscar mu
 Lee "Ahora" en `PLAN.md`, las specs que cita y `git status`. Si está a medias, sigue
 por la primera tarea sin marcar. Si no hay nada aprobado, usa `/spec`.
 
-## 2. Tarea a tarea
+## 2. Construir
 
-1. Escribe el test y **míralo fallar** por el motivo correcto. Cita el requisito en
-   el nombre o en un comentario (`test_racha_3_…`, `// RACHA-3`).
-2. Escribe lo mínimo que lo pone en verde. Lanza solo ese test.
-3. Marca la tarea en `PLAN.md`.
+Está hecho cuando cada requisito del plan tiene un test que lo comprueba y todo está en
+verde, con el cambio más corto que lo consigue. El camino lo eliges tú, con dos
+condiciones:
 
-Ver el rojo primero ya demuestra que el test protege algo: no hace falta sabotear el
-código después. El valor esperado sale de la spec, no de la constante del código. Un
-doble de prueba respeta los límites del servicio real (paginación, filtros, errores).
+- **Los tests van antes que el código**, y los ves fallar. Basta con que fallen porque eso
+  aún no existe: no montes código a medias para que fallen de otra forma. Cada uno cita su
+  requisito en el nombre o en un comentario (`test_racha_3_…`, `// RACHA-3`).
+- **Marca las tareas en `PLAN.md`** según las acabas, para poder retomarlo si se corta.
+
+El valor esperado sale de la spec, no de la constante del código. Un doble de prueba
+respeta los límites del servicio real (paginación, filtros, errores).
 
 Si descubres que la spec está mal o le falta algo, **para y pregunta**: se corrige la
 spec y se sigue. No la interpretes en silencio.

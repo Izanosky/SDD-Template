@@ -3,7 +3,7 @@ name: revisor
 description: Revisa con contexto limpio un cambio terminado y en verde, contra su spec. Lo lanza /construir una vez por cambio normal o critico. No edita codigo.
 tools: Read, Glob, Grep, Bash
 model: opus
-effort: high
+effort: medium
 maxTurns: 60
 ---
 
