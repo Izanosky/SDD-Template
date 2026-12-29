@@ -1,6 +1,6 @@
 ---
 name: direccion-visual
-description: Decide con el humano la direccion visual (librerias de interfaz, tokens, tipografia, movimiento) a partir de referencias reales que aporta el y de tres direcciones comparadas, y deja docs/diseno.md. Fase 6 de /arranque, o para redisenar. Solo la sesion principal.
+description: Decide con el humano la direccion visual (librerias de interfaz, tokens, tipografia, movimiento) a partir de referencias reales que aporta el y de tres direcciones comparadas, y deja docs/diseno.md. Usar antes de la primera pantalla de un proyecto, o para redisenar.
 ---
 
 # Dirección visual
@@ -22,11 +22,11 @@ Lo que se aprendió en las pruebas:
 
 ## 1. Contexto y alcance de las pantallas
 
-Lee `docs/proyecto.md` y cuéntale al humano en 3-4 líneas qué es el
+Lee `CLAUDE.md`, `specs/` y `PLAN.md`, y cuéntale al humano en 3-4 líneas qué es el
 producto, qué pantallas vienen y qué queda fuera. Si ya hay interfaz,
 captúrala. Después, que el humano decida:
 
-- **qué pantallas se diseñan**: las de las primeras features, alguna más
+- **qué pantallas se diseñan**: las de los primeros cambios, alguna más
   (una landing, por ejemplo) o una pantalla base que sirva de guía;
 - **qué plataforma va primero**, móvil o escritorio.
 
@@ -48,7 +48,7 @@ Tono, claro u oscuro, densidad, cuánto movimiento, y las **librerías de
 interfaz**: componentes, iconos, animación y fuentes (con su licencia;
 servidas en local si hay CSP). Para elegirlas, `pick-ui-library` si está
 instalada. Cada dependencia necesita el sí del humano y se apunta en
-`docs/stack.md`.
+`docs/decisiones.md`.
 
 ## 4. Tres direcciones, y elige el humano
 
@@ -68,13 +68,13 @@ saturados, cifras en monoespaciada en lugar de números tabulares, dos
 fuentes expresivas compitiendo o insignias repetidas en cada fila.
 
 **Lo que se aprueba aquí es la referencia** (la captura de Stitch o la
-miniatura). Las capturas de la pantalla real llegan con la primera feature
+miniatura). Las capturas de la pantalla real llegan con el primer cambio
 que la construye, y ahí el humano da su visto bueno visual. *En una prueba
 se pedían capturas de una pantalla que todavía no existía.*
 
 ## 5. Qué queda escrito
 
-`docs/diseno.md` (≤ 120 líneas), que leen el `implementer` y el `reviewer`:
+`docs/diseno.md` (≤ 120 líneas), que se lee al construir pantallas:
 
 - propósito y tono;
 - las referencias y qué se toma de cada una;
@@ -88,9 +88,9 @@ se pedían capturas de una pantalla que todavía no existía.*
 Al construir, los tokens viven **en un único sitio y en la forma nativa del
 stack**: el tema de la librería, variables CSS o la configuración de
 Tailwind. Las pantallas no usan valores sueltos. Si el framework ya está
-instalado, escribe ya los tokens. Si no, lo hace la primera feature.
+instalado, escribe ya los tokens. Si no, lo hace el primer cambio.
 
-Para las capturas al construir, la primera feature con pantallas deja en
+Para las capturas al construir, el primer cambio con pantallas deja en
 la sección "Comandos" del `CLAUDE.md` el comando que arranca la app con datos falsos
 (caso normal y peor caso). Si
 el navegador de Playwright busca Chrome y solo hay Edge, se configura con

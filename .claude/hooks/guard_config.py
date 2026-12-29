@@ -38,8 +38,11 @@ def _del_harness(ruta: Path) -> bool:
         rel = ruta.resolve().relative_to(RAIZ).as_posix()
     except ValueError:
         return False
-    return (rel.startswith((".claude/hooks/", ".claude/rules/", ".githooks/", ".github/workflows/"))
-            or rel in {".claude/settings.json", ".claude/forma-de-trabajo.md"})
+    # verificar.toml decide que se comprueba, y .claude/.verificar guarda que esta
+    # en verde: editarlos a mano es aprobar sin comprobar.
+    return (rel.startswith((".claude/hooks/", ".claude/rules/", ".claude/scripts/",
+                            ".claude/.verificar/", ".githooks/", ".github/workflows/"))
+            or rel in {".claude/settings.json", ".claude/verificar.sh", "verificar.toml"})
 
 
 def motivo(entrada: dict) -> str | None:

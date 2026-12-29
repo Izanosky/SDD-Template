@@ -1,6 +1,6 @@
 {
   "env": {
-    "PONYTAIL_SUBAGENT_MATCHER": "^(?!(implementer|reviewer|security_reviewer|explorer)$)"
+    "PONYTAIL_SUBAGENT_MATCHER": "^(?!revisor$)"
   },
   "permissions": {
     "deny": [
@@ -30,6 +30,10 @@
       "Edit(**/.env.ci)",
       "Edit(**/.env-*)",
       "Edit(**/.envrc)"
+    ],
+    "allow": [
+      "Bash(bash .claude/verificar.sh)",
+      "Bash(bash .claude/verificar.sh *)"
     ],
     "ask": [
       "Bash(git commit *)",
@@ -113,6 +117,18 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_config.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/verificar.sh\" --hook",
+            "timeout": 600,
+            "statusMessage": "Verificando"
           }
         ]
       }

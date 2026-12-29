@@ -1,7 +1,7 @@
 # Seguridad
 
-Lo que exige el `security_reviewer`, y lo que tiene en cuenta el
-`implementer` al construir. Los escáneres son el suelo, no el techo: se
+Lo que comprueba el `revisor` en los cambios críticos, y lo que se tiene en cuenta
+al construirlos. No se carga en los demás. Los escáneres son el suelo, no el techo: se
 revisa a mano lo demás. Borra los apartados condicionales que no apliquen a
 este proyecto.
 

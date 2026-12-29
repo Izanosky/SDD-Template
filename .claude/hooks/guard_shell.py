@@ -16,7 +16,7 @@ ultima puerta antes de que un secreto exista en un commit: `--no-verify`,
 hook block-no-verify de ECC).
 
 Y lo que no tiene vuelta atras (idea de safety-guard de ECC): reescribir la
-historia (.claude/rules/harness.md, Reglas duras) y matar procesos por nombre. Leccion del
+historia (.claude/rules/flujo.md, Reglas duras) y matar procesos por nombre. Leccion del
 piloto: un `taskkill /IM node.exe` mato todos los node de la maquina.
 
 Exit 2 = bloqueado; el motivo va por stderr y lo lee el agente.
@@ -183,7 +183,7 @@ def destructivo(comando: str) -> str | None:
                 or ("push" in bajos and any(t == "-f" or t.startswith("--force") for t in bajos))
                 or any(t in ("rebase", "filter-branch", "filter-repo") for t in bajos)):
             return ("reescribe la historia de git (--amend, push --force, rebase, "
-                    "filter-branch): el historial es la evidencia de cada iteracion")
+                    "filter-branch): el historial es la unica traza de como cambio cada spec")
         if _es_git(tramo) and _descarta_cambios(tramo):
             return ("descarta cambios sin commitear: el trabajo de la feature vive "
                     "sin commitear hasta que el humano commitea. Restaura desde tu copia")
@@ -256,7 +256,7 @@ def main() -> int:
         return 0
     print(f"Bloqueado por .claude/hooks/guard_shell.py: el comando {razon}. "
           "Los secretos no pasan por el contexto de un agente "
-          "(.claude/rules/harness.md, Reglas duras). Si hace falta, "
+          "(.claude/rules/flujo.md, Reglas duras). Si hace falta, "
           "pideselo al humano.",
           file=sys.stderr)
     return 2

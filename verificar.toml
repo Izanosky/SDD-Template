@@ -1,0 +1,33 @@
+# Qué se comprueba. Lo ejecuta `bash .claude/verificar.sh`; lo rellena /arranque.
+#
+# Cada paso:
+#   nombre   sin espacios
+#   comando  un comando normal (en Windows lo ejecuta cmd; en Linux y macOS, sh)
+#   cuando   "siempre"  al parar Claude y al cerrar. Rápido: menos de un minuto
+#            "cierre"   solo al cerrar un cambio (build, e2e, auditoría)
+#            "mutantes" al cerrar, solo si cambia una ruta crítica; no bloquea.
+#                       {ficheros} se sustituye por los que han cambiado
+#   mira     opcional. Qué ficheros lo invalidan; por defecto, todo el código.
+#            Si dudas, no lo pongas: una lista corta de más da un verde falso
+#   limite   opcional. Segundos antes de cortarlo; por defecto, 300
+#
+# Ejemplo con Python:
+#
+# [[paso]]
+# nombre = "tests"
+# comando = "uv run pytest -q"
+#
+# [[paso]]
+# nombre = "lint"
+# comando = "uv run ruff check ."
+#
+# [[paso]]
+# nombre = "mutantes"
+# comando = "uv run python tools/mutantes.py {ficheros}"
+# cuando = "mutantes"
+# limite = 600
+
+[criticas]
+# Dónde un fallo cuesta dinero, datos o seguridad. Pocas: si todo es crítico,
+# nada lo es. Decide el nivel "crítico" y sobre qué corren los mutantes.
+rutas = []

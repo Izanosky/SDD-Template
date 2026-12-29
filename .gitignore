@@ -25,3 +25,6 @@ mutants/
 .mutmut-cache
 .stryker-tmp/
 reports/mutation/
+
+# Lo que ya esta verificado en esta maquina
+.claude/.verificar/
