@@ -1,0 +1,26 @@
+# El mismo cierre que en local, en cada pull request y en cada push a la rama principal.
+name: verificar
+on:
+  pull_request:
+  push:
+    branches: [main, master] # pon la tuya si se llama de otra forma
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  cierre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # hace falta la historia para saber qué ha cambiado
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # <Instala aquí lo del proyecto: el comando "Preparar" de CLAUDE.md.>
+      - run: bash .claude/verificar.sh --cierre --base "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

@@ -42,8 +42,11 @@ Nombra los **supuestos de riesgo**: lo que, si es falso, obliga a cambiar de tec
 ## 3. Cómo se comprueba
 
 - Los comandos de `verificar.toml`: tests, lint y tipos en `siempre`; lo lento, en
-  `cierre`.
-- El linter, los tipos y los tests no miran `.claude/`: exclúyela en su configuración.
+  `cierre`. Corren a la vez, salvo los que lleven `solo = true`.
+- Los tests, sin puertos ni bases de datos fijos (puerto 0, base temporal): es lo que
+  permite después `/en-paralelo`.
+- El linter, los tipos y los tests no miran `.claude/`: exclúyela **solo en la raíz**
+  (`.claude`, no `**/.claude/**`), o en las copias de `/en-paralelo` no comprobarían nada.
 - Las **rutas críticas**: dónde un fallo cuesta dinero, datos o seguridad. Pocas. En un
   proyecto personal, a menudo ninguna. Solo si las hay, valora los mutantes (ver
   `.claude/skills/construir/mutantes.md`).
@@ -62,4 +65,7 @@ Con el sí del humano, es el primer cambio y se hace aquí mismo:
    nada.*
 4. El `CLAUDE.md` del proyecto, con la forma del que trae la plantilla. Menos de 60
    líneas. Para cada una: *¿sin ella, Claude se equivocaría?* Si no, fuera.
-5. `git status`, por si hay algo personal, y propón el primer commit.
+5. Si el código va a GitHub, copia [ci.yml](ci.yml) a `.github/workflows/verificar.yml` y
+   rellena cómo se instala. El hook solo pasa lo rápido y solo cuando trabaja Claude: esto
+   pasa el cierre siempre.
+6. `git status`, por si hay algo personal, y propón el primer commit.

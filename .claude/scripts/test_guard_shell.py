@@ -39,10 +39,12 @@ PRE_COMMIT_SI = [
     "git commit --no-verify -m x", "git commit -n -m x", "git push --no-verify",
     "git -c core.hooksPath=/dev/null commit -m x", "git config --unset core.hooksPath",
     "cd app && git commit --no-verify -m x", "git.exe commit --no-verify -m x",
+    "git commit -nm x", "git commit -anm x",
 ]
 PRE_COMMIT_NO = [
     "git commit -m x", 'git commit -m "docs: bloquear --no-verify"', "git push -n",
     "git config core.hooksPath .githooks", "git log -n 5", "echo --no-verify",
+    "git commit -mn", "git commit -am notas",
 ]
 DESTRUCTIVO_SI = [
     # Leccion: mato todos los node de la maquina.
@@ -53,12 +55,24 @@ DESTRUCTIVO_SI = [
     # Leccion: "restaurar de HEAD" borra el trabajo sin commitear.
     "git checkout HEAD -- app/bridge.py", "git checkout .", "git restore app/bridge.py",
     "git reset --hard", "git clean -fd", "git stash drop",
+    "git checkout notas.txt", "git checkout HEAD notas.txt", "git switch --discard-changes main",
+    "git -C otra reset --hard", "git worktree remove --force x",
+    "git push origin +main", "git push origin :main", "git push --delete origin main",
+    "git push -uf origin main", "git checkout carpeta",
+    # Leccion: en Git Bash, /IM no llega; la unica forma que funciona lleva dos barras.
+    "taskkill //F //IM node.exe",
+    # Leccion: un comentario se comia el resto, incluida la linea siguiente.
+    "npm run build # nota\ngit reset --hard", "curl http://x/a#b && git reset --hard",
 ]
 DESTRUCTIVO_NO = [
     "taskkill /PID 4242 /F", "Get-Process -Id 4242 | Stop-Process", "git push origin main",
     'git commit -m "docs: no usar taskkill /IM ni --amend"',
     "cat > notas.sh <<'EOF'\ngit rebase main\nEOF", "git checkout -b prueba",
     "git restore --staged x", "git reset HEAD x", "git clean -n", "git stash",
+    # Leccion: se miraba el tramo entero, y buscar la palabra "rebase" se bloqueaba.
+    "echo git push --force", "git rebase --abort", "git clean -nfd",
+    "echo hola # y no git reset --hard", "git push -u origin main", 'git commit -m "arregla #12"',
+    "git log --grep rebase", "git checkout main", "git worktree remove x", "git switch -c nueva",
 ]
 DATOS_SI = [
     'psql -c "DROP TABLE usuarios"', 'psql "$URL" -c "truncate pedidos"',
@@ -85,6 +99,8 @@ class GuardShell(unittest.TestCase):
         (Path(d.name) / ".env.example").write_text("MI_TOKEN=\nDB_PASSWORD=\n", encoding="utf-8")
         self.addCleanup(setattr, guard_shell, "RAIZ", guard_shell.RAIZ)
         guard_shell.RAIZ = Path(d.name)
+        (guard_shell.RAIZ / "notas.txt").write_text("x", encoding="utf-8")
+        (guard_shell.RAIZ / "carpeta").mkdir()
 
     def comprueba(self, funcion, si, no):
         for esperado, comandos in ((True, si), (False, no)):
@@ -94,6 +110,72 @@ class GuardShell(unittest.TestCase):
 
     def test_secretos(self):
         self.comprueba(guard_shell.motivo, SECRETOS_SI, SECRETOS_NO)
+
+    def test_env_example_que_no_es_utf8(self):
+        (guard_shell.RAIZ / ".env.example").write_bytes(b"# contrase\xf1a\nMI_TOKEN=\n")
+        self.assertTrue(guard_shell.motivo("echo $MI_TOKEN"))
+        self.assertFalse(guard_shell.motivo("echo hola"))
+
+    def test_buscar_no_es_leer(self):
+        # Lección (revisión de la v3.1): se bloqueaban búsquedas de todos los días.
+        self.comprueba(guard_shell.motivo,
+                       ["env", "env | sort", "cd x && printenv", "cd x\nenv", "env > f", 'echo "$(env)"',
+                        "echo `env`", "export -p", "cat .env | head", 'grep "$(cat .env)" x',
+                        "echo A=1 >> .env", "echo .env | xargs cat", "grep -n CLAVE .env | head",
+                        "python - <<'E'\nopen('.env')\nE"],
+                       ['git grep -nE "get|set|delete" -- src', 'git grep -n "createClient(env)"',
+                        'grep -rn "\\.env" src | head', 'git grep -n "\\.env" | head',
+                        'echo ".env" >> .gitignore', "env FOO=1 npm test", "set -e; npm test",
+                        'grep -rn "process.env.MI_TOKEN" src', "git commit -m @'\nno leer .env\n'@",
+                        "ls -la .env*", "[ -f .env ] && echo hay", "git check-ignore .env",
+                        'gh pr create --title x --body "no leer .env"'])
+
+    def test_copiar_la_plantilla_del_env(self):
+        self.comprueba(guard_shell.motivo, [], ["cp .env.example .env", "Copy-Item .env.example .env"])
+        (guard_shell.RAIZ / ".env").write_text("CLAVE=x", encoding="utf-8")
+        self.comprueba(guard_shell.motivo, ["cp .env.example .env", "cp .env x"], ["cp -n .env.example .env"])
+
+    def test_un_nombre_que_no_es_secreto(self):
+        (guard_shell.RAIZ / ".env.example").write_text(
+            "PORT=\nNODE_ENV=\nNEXT_PUBLIC_URL=\nSTRIPE_KEY=\nDATABASE_URL=\n", encoding="utf-8")
+        self.comprueba(guard_shell.motivo, ["echo $STRIPE_KEY", "psql $DATABASE_URL"],
+                       ["curl localhost:$PORT", "echo $NODE_ENV", "echo $NEXT_PUBLIC_URL"])
+
+    def test_grep_recursivo_mas_hondo(self):
+        hondo = guard_shell.RAIZ / "apps/web/a"
+        hondo.mkdir(parents=True)
+        (hondo / ".env").write_text("CLAVE=x", encoding="utf-8")
+        self.comprueba(guard_shell.motivo,
+                       ["grep -rn CLAVE .", "gci -Recurse | Select-String CLAVE",
+                        "Get-ChildItem apps -Recurse -File | sls CLAVE"],
+                       ["gci -Recurse", "gci -Recurse -Filter *.py | Select-String CLAVE",
+                        "Select-String CLAVE notas.txt"])
+
+    def test_powershell_usa_la_otra_barra(self):
+        import subprocess
+        import sys
+        (guard_shell.RAIZ / "src").mkdir()
+        (guard_shell.RAIZ / "src/a.py").write_text("x", encoding="utf-8")
+        for comando, codigo in (("git checkout src\\a.py", 2), ("git checkout main", 0)):
+            r = subprocess.run([sys.executable, guard_shell.__file__], capture_output=True, input=json.dumps(
+                {"tool_name": "PowerShell", "cwd": str(guard_shell.RAIZ),
+                 "tool_input": {"command": comando}}).encode())
+            self.assertEqual(r.returncode, codigo, comando)
+
+    def test_grep_recursivo(self):
+        si = ["grep -r CLAVE .", "grep -rn CLAVE", "cd x; grep -Rin CLAVE api", "grep -re CLAVE api"]
+        no = ["grep -rn CLAVE src", "grep -r --include=*.py CLAVE .", "git grep CLAVE",
+              "grep -r CLAVE . --exclude='.env*'", "grep CLAVE notas.txt"]
+        self.comprueba(guard_shell.motivo, [], si)  # sin ningun .env no hay nada que leer
+        for ruta in ("src/a.py", "api/.env"):
+            (guard_shell.RAIZ / ruta).parent.mkdir()
+            (guard_shell.RAIZ / ruta).write_text("CLAVE=x", encoding="utf-8")
+        self.comprueba(guard_shell.motivo, si, no)
+
+    def test_git_con_opciones_delante_pregunta(self):
+        self.comprueba(guard_shell.git_disfrazado,
+                       ["git -C otra commit -m x", "cd x && git -c a.b=c push"],
+                       ["git commit -m x", "git -C otra status", "git push"])
 
     def test_saltarse_el_pre_commit(self):
         self.comprueba(guard_shell.salta_el_pre_commit, PRE_COMMIT_SI, PRE_COMMIT_NO)

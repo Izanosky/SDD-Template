@@ -4,7 +4,7 @@
 
 Nada en curso.
 
-<!-- Un solo cambio a la vez. Lo escribe /spec y se vacía al cerrar. Con esta forma:
+<!-- Un solo cambio a la vez, salvo con /en-paralelo. Lo escribe /spec y se vacía al cerrar. Con esta forma:
 
 ### Congelar la racha un día · normal · aprobado 2026-01-31
 

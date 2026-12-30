@@ -35,8 +35,16 @@ spec y se sigue. No la interpretes en silencio.
 `bash .claude/verificar.sh --cierre`. Avisa de los requisitos sin test y de si el
 cambio es crítico, aunque el plan dijera otra cosa.
 
-Si salen **mutantes supervivientes** (`MIRA`), repásalos una vez, con
-[mutantes.md](mutantes.md). No se persigue el cero.
+Lo que sale con `MIRA` no bloquea, pero se mira una vez: un test saltado que cita un
+requisito tuyo no lo comprueba; si has cambiado lo que se comprueba, díselo al humano con
+el motivo; y los **mutantes supervivientes**, con [mutantes.md](mutantes.md), sin perseguir
+el cero.
+
+**Después, úsalo una vez como lo haría el usuario**: arranca el programa de verdad, con datos
+de prueba, y haz lo que promete el cambio. Los tests los has escrito tú con la misma idea que
+el código: si la idea está mal, los dos están mal y en verde. Con pantallas, en la ventana o
+el navegador en que se usa y a su tamaño, y guarda las capturas. Lo que falle así es un test
+que falta.
 
 ## 4. Una revisión (normal y crítico)
 
@@ -51,6 +59,8 @@ Specs: <ficheros>. A propósito: <lo que podría parecer un error y no lo es, o 
 - **CAMBIOS**: reproduce cada bloqueo antes de tocar nada. Si no se reproduce, dilo y
   no lo arregles. Arregla los demás, cada uno con su test, vuelve a cerrar en verde y
   escribe **al mismo revisor** con `SendMessage`, que ya tiene el contexto.
+- **Sin veredicto** (se cortó o falló): no cuenta como aprobado. Pídele al mismo revisor
+  que termine; si vuelve a pasar, dile al humano que el cambio no está revisado.
 - **Si la segunda pasada no aprueba, para** y enséñaselo al humano. Dos rondas sin
   acuerdo suelen ser una spec ambigua, y otra vuelta no la arregla.
 
@@ -58,7 +68,17 @@ Specs: <ficheros>. A propósito: <lo que podría parecer un error y no lo es, o 
 
 1. Con pantallas, enséñale las capturas al humano y espera su visto bueno. Con servicios
    reales, dale los pasos en orden, con el resultado esperado y sin pedir secretos.
-2. Vacía "Ahora" en `PLAN.md`. Lo que quede suelto va a "Siguiente", en una línea.
-3. Resume en pocas líneas qué cambia para el usuario, qué comando lo demuestra y qué
-   **no** se ha comprobado. Propón el commit con el mensaje escrito.
-4. Tras el commit, propón `/clear`.
+2. Resume en pocas líneas qué cambia para el usuario, qué lo demuestra (el comando, y qué
+   viste al usarlo) y qué **no** se ha comprobado. Propón el commit, en la rama en la que
+   estás, con este mensaje:
+
+   ```
+   <qué cambia para el usuario>
+
+   Requisitos: <X-1, X-2>
+   Revision: <1 si se aprobó a la primera, 2 si a la segunda, 0 si no hubo>
+   ```
+3. Con el sí, y no antes, vacía "Ahora" en `PLAN.md`: hasta entonces es lo que recuerda que
+   hay trabajo sin commitear. Lo que quede suelto va a "Siguiente", en una línea. Spec, tests,
+   código y plan van en el mismo commit.
+4. Propón `/clear`.

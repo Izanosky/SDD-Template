@@ -28,3 +28,7 @@ reports/mutation/
 
 # Lo que ya esta verificado en esta maquina
 .claude/.verificar/
+
+# Las copias en las que trabajan los agentes en paralelo, y tus ajustes personales
+.claude/worktrees/
+.claude/settings.local.json

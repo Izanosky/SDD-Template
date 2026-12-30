@@ -35,7 +35,7 @@ Hay un fichero por **capacidad** (lo que el software sabe hacer: `rachas.md`,
   líneas. **No digas cómo se implementa**: un detalle equivocado aquí se arrastra a
   todo lo de abajo.
 - Los números no se reutilizan ni se renumeran: los tests los citan.
-- `[silencioso]` si al romperse nadie se enteraría. Obliga a tener un test.
+- `[silencioso]` si al romperse nadie se enteraría. No puede ser `[manual]`.
 - `[manual: por qué]` si de verdad no se puede probar con un test.
 - Más de unas 150 líneas son dos capacidades.
 

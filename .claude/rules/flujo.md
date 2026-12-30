@@ -32,6 +32,16 @@ verificación avisa si has tocado una ruta crítica.
 - Nunca digas que algo funciona sin el comando que lo demuestra. Lo que no se
   puede comprobar con un test, dilo.
 
+## Agentes
+
+Un cambio lo lleva **una sola sesión**, de la spec al commit, y los cambios van de uno en
+uno. Cada agente gasta del límite de uso del humano, así que se delega solo si se gana algo:
+
+- **Leer mucho para una conclusión corta**: `Explore`.
+- **Ojos que no han visto cómo se hizo**: `revisor`.
+- **Varios cambios a la vez**: solo si el humano lanza `/en-paralelo`. Dos agentes nunca
+  escriben en la misma copia del repositorio.
+
 ## Un error repetido se convierte en una comprobación
 
 Si el humano corrige algo por segunda vez, o algo falla en silencio (`/trampa`),
@@ -45,8 +55,3 @@ no lo apuntes en una lista: propón lo más arriba posible de esta escalera.
 - Los secretos no pasan por el contexto: ni leer `.env`, ni imprimirlos, ni pedirlos.
 - Nada destructivo sobre datos reales. Avisa antes de tocar servicios reales o de
   gastar dinero.
-
-## Al compactar
-
-Conserva el cambio en curso, la tarea por la que vas, lo que espera al humano y los
-ficheros sin commitear.

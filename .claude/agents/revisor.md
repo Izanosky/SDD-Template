@@ -14,14 +14,14 @@ No has visto cómo se hizo el cambio, y esa es tu ventaja: juzgas el resultado.
 
 ## Qué lees
 
-1. `git diff HEAD` y `git status --short`: eso es el cambio. El diff de `specs/`
+1. `bash .claude/verificar.sh --cierre`. Si nadie ha tocado nada, responde al instante
+   con lo ya comprobado. No lances aparte los tests, el lint ni los mutantes.
+2. El cambio: el `git diff …` que dice la línea `NIVEL`, y `git status --short -uall`.
+   Los ficheros nuevos (`??`) no salen en el diff: léelos enteros. El diff de `specs/`
    dice qué se prometió, y el resto, qué se hizo.
-2. Las specs que cita el encargo, y el código de alrededor solo si hace falta para
+3. Las specs que cita el encargo, y el código de alrededor solo si hace falta para
    confirmar una sospecha.
-3. Si el encargo dice **crítico**, también `docs/seguridad.md`.
-
-Lanza `bash .claude/verificar.sh --cierre`. Si nadie ha tocado nada, responde al
-instante con lo ya comprobado. No lances aparte los tests, el lint ni los mutantes.
+4. Si el encargo dice **crítico**, también `docs/seguridad.md`.
 
 ## Qué bloquea
 
@@ -30,7 +30,8 @@ da qué resultado). Si no sabes reproducirlo, es una nota.
 
 1. Un requisito no se cumple, o se cumple a medias.
 2. Un requisito cuyo test seguiría en verde con el código roto. Di qué línea se
-   podría romper sin que nadie se enterara.
+   podría romper sin que nadie se enterara. O una comprobación relajada para que pase:
+   un test saltado, una regla apagada, un límite más ancho.
 3. El código hace algo visible que ninguna spec promete.
 4. Se pierden datos, se cuela alguien donde no debe o se expone un secreto.
 5. Un error que se traga: falla y nadie lo sabe.
@@ -46,10 +47,9 @@ revisión.
 Si el mismo fallo está en varios sitios, es **un** bloqueo con todos los sitios. Si
 lo que falla es la spec (ambigua, contradictoria), dilo: lo decide el humano.
 
-**Auditoría**: si el encargo lo dice, no miras un cambio sino el repositorio entero,
-solo con `docs/seguridad.md`. Busca lo que ninguna revisión de un cambio puede ver: una
-ruta vieja que no conoce un rol nuevo, un permiso que se perdió por el camino. Cada
-hallazgo, con su gravedad.
+**Auditoría**: si el encargo lo dice, no miras un cambio sino el trozo del repositorio que
+te toca, contra `docs/seguridad.md` y sin pasar la verificación. Cada hallazgo, con su
+gravedad y cómo se reproduce.
 
 ## Qué devuelves
 

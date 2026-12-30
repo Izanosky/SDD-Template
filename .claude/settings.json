@@ -29,7 +29,8 @@
       "Edit(**/.env.test)",
       "Edit(**/.env.ci)",
       "Edit(**/.env-*)",
-      "Edit(**/.envrc)"
+      "Edit(**/.envrc)",
+      "Edit(.claude/.verificar/**)"
     ],
     "allow": [
       "Bash(bash .claude/verificar.sh)",
@@ -78,6 +79,9 @@
       "PowerShell(go get *)"
     ]
   },
+  "worktree": {
+    "baseRef": "head"
+  },
   "skillOverrides": {
     "property-based-testing": "name-only",
     "web-design-guidelines": "name-only",
@@ -107,16 +111,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_shell.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_config.py\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_shell.py\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -129,6 +125,29 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/verificar.sh\" --hook",
             "timeout": 600,
             "statusMessage": "Verificando"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "constructor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/verificar.sh\" --hook",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/sesion.py\"",
+            "timeout": 15
           }
         ]
       }

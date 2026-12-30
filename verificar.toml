@@ -10,6 +10,8 @@
 #   mira     opcional. Qué ficheros lo invalidan; por defecto, todo el código.
 #            Si dudas, no lo pongas: una lista corta de más da un verde falso
 #   limite   opcional. Segundos antes de cortarlo; por defecto, 300
+#   solo     opcional. true si no puede correr a la vez que otro paso, porque
+#            comparten puerto, base de datos o carpeta de salida
 #
 # Ejemplo con Python:
 #
@@ -31,3 +33,9 @@
 # Dónde un fallo cuesta dinero, datos o seguridad. Pocas: si todo es crítico,
 # nada lo es. Decide el nivel "crítico" y sobre qué corren los mutantes.
 rutas = []
+
+# Opcional. Dónde están los tests que citan requisitos, si no es en tests/, src/test/ o
+# ficheros test_*, *.test.* o *.spec.*:
+#
+# [specs]
+# tests = ["pruebas/**"]

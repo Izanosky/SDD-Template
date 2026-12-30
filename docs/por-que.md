@@ -31,8 +31,8 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
 - **Causa.** Una trampa es un requisito que nadie escribió como tal. En una lista aparte,
   solo protege si alguien la lee en el momento justo.
 - **Cambio.** No hay fichero de trampas. Cada una es un requisito marcado `[silencioso]`
-  dentro de la spec de su capacidad, y esa marca **obliga a tener un test**: el cierre sale
-  en rojo si falta. `/trampa` la convierte; `/migrar` reparte un fichero que ya exista.
+  dentro de la spec de su capacidad. Como cualquier requisito, sale en rojo si no tiene test;
+  la marca avisa al revisor y **no deja despacharlo con un "se mira a mano"**. `/trampa` la convierte; `/migrar` reparte un fichero que ya exista.
 
 ### 3. "Las specs se quedan viejas"
 
@@ -60,8 +60,8 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
 
 - **Causa.** Cada vuelta arrancaba en frío un implementer, un reviewer y a veces un
   security_reviewer, y cada uno releía entre 5 y 8 documentos.
-- **Cambio.** Construye la propia sesión, que ya tiene el contexto. Hay **un** agente, el
-  revisor, porque ahí empezar de cero sí es una ventaja: no ha visto las excusas. Da una
+- **Cambio.** Construye la propia sesión, que ya tiene el contexto. De serie hay **un**
+  agente, el revisor, porque ahí empezar de cero sí es una ventaja: no ha visto las excusas. Da una
   pasada y, si pide cambios, el mismo agente comprueba solo eso. A la segunda sin acuerdo,
   decide el humano.
 - **De dónde sale.** Anthropic midió 9 $ y 20 minutos con un agente solo, frente a 200 $ y
@@ -99,9 +99,107 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
   sabe si la base es la de pruebas, y no ve lo que hay dentro de un script. Lo que protege de
   verdad es que Claude no tenga credenciales de producción.
 
+## La v3.1: qué se ha cambiado y por qué
+
+Sale de revisar la v3 contra lo que publican Anthropic, OpenAI y otros, y de probarla con
+sesiones reales. Lo primero fue buscar dónde **daba por bueno algo que no lo era**, que en un
+harness es el peor fallo: se deja de mirar.
+
+### Verdes que no lo eran
+
+| Qué pasaba (reproducido) | Qué se ha hecho |
+|---|---|
+| Borrar o mover un fichero crítico decía "no toca rutas críticas" | cuenta todo lo tocado, también lo borrado |
+| Un commit a medias en una rama escondía lo crítico que llevaba | se compara con el último commit revisado, o con donde se separó la rama; si no sabe cuál es la principal, lo dice |
+| Un requisito como `SESIÓN-1`, `PAGO-WEB-1` o `**RACHA-1:**` se ignoraba | sale en rojo: mal escrito. También una spec sin ningún requisito |
+| Una variable `usuario_1` en un test daba por probado `USUARIO-1` | el guion bajo solo vale en el nombre de un test |
+| Una ruta crítica que ya no existe no vigilaba nada | `MIRA` |
+| Cambiar un `.md` que el programa usa como dato decía `IGUAL` | solo no cuentan los documentos de la plantilla |
+| Un test saltado que cita su requisito lo daba por comprobado | `MIRA`, con su sitio |
+| Una errata en `verificar.toml` (`[critica]`, una lista sin corchetes) apagaba la vigilancia | es un error |
+| En las copias de `/en-paralelo`, un linter que excluye `**/.claude/**` no miraba nada | se avisa al arrancar y antes de repartir |
+| Al revisor no le salían los ficheros nuevos en `git diff` | se le dice que los lea enteros |
+| Si el revisor se cortaba, nada decía que eso no es un aprobado | es "sin veredicto" |
+
+### Las guardas miraban el texto, no la orden
+
+- **Causa.** `git log --grep rebase` se bloqueaba, y `git push origin +main`, que sí
+  reescribe la historia, pasaba. También `git commit -anm`, `git checkout <fichero>` y
+  `grep -r CLAVE .`, que enseña el `.env` sin nombrarlo. Y `taskkill //IM`, que en Git Bash es
+  la única forma que funciona: la regla nacida de aquel incidente no lo habría parado.
+- **Cambio.** Se mira qué suborden de git es y qué hace. Y si la guarda se rompe, bloquea
+  (`onFailure`): antes, un fallo suyo dejaba pasar el comando.
+- **Qué se pierde.** `git switch -f`, `git worktree remove --force` y parecidos ahora los
+  ejecutas tú.
+
+### Relajar una comprobación se mira al acabar, no al editar
+
+- **Causa.** `guard_config.py` preguntaba antes de tocar la configuración del linter o de los
+  tests, pero solo veía las herramientas de editar. En cuatro sesiones de prueba, Claude
+  escribió ficheros por la terminal al menos nueve veces.
+- **Cambio.** Se ha quitado. Al parar y al cerrar se mira **el resultado**, se haya tocado como
+  se haya tocado, y te lo dice una vez. El fichero que guarda qué está en verde lo protege un
+  permiso.
+- **Qué se pierde.** Antes preguntaba, y ahora avisa cuando ya está hecho. Sigue sin commit, así
+  que se deshace igual.
+
+### El hilo, si la sesión se corta
+
+- **Causa.** Dependía de que el resumen de la conversación se acordara de `PLAN.md`.
+- **Cambio.** Un hook lo pone delante al abrir y tras compactar. Sin nada a medias, no
+  escribe ni gasta nada. Sustituye al apartado "Al compactar" de `flujo.md`: una máquina en
+  vez de un párrafo.
+
+### Varios cambios a la vez, si se quiere
+
+- **Causa.** No había forma segura: dos agentes en la misma carpeta se pisan, y el hook
+  comprobaba la carpeta principal aunque el trabajo estuviera en otra copia.
+- **Cambio.** `/en-paralelo`, con una copia por cambio (worktree), un solo acuerdo al
+  principio, y la verificación completa cada vez que se junta uno. La spec, los tests y el
+  código de cada cambio van en el mismo commit.
+- **Por qué es opcional.** Anthropic dice que varios agentes suelen gastar entre 3 y 10
+  veces más, y que compensan en tres casos: proteger el contexto, tareas de verdad
+  independientes y herramientas especializadas [11]. Lo primero ya lo hacen `Explore` y el
+  revisor; lo segundo depende de lo que tengas pendiente y del límite de uso que te quede,
+  y eso solo lo sabes tú.
+- **El `constructor` edita sin preguntar** (`acceptEdits`), porque está en su copia y nada
+  llega a tu rama sin tu sí. Si no te convence, quita esa línea de su fichero.
+- **Descartado.** Los equipos de agentes: son experimentales y comparten carpeta [13].
+
+### Usar el programa, no solo sus tests
+
+- **Causa.** El código y los tests los escribe el mismo modelo con la misma idea en la cabeza.
+  Si la entendió mal, los dos están mal y en verde. La máquina tampoco lo ve: comprueba que
+  hay un test que cita el requisito, no que compruebe lo que dice.
+- **Cambio.** `/construir` arranca el programa y usa el cambio una vez antes de la revisión,
+  y te cuenta qué vio.
+- **Qué se pierde.** Un rato por cambio.
+
+### Lo que dijo un revisor sin contexto
+
+Al terminar, otro agente revisó la v3.1 sin saber cómo se había hecho. Dijo que la idea vale y
+que no estaba para usarse: reprodujo seis verdes falsos y varias falsas alarmas que se habían
+escapado. Están corregidos, cada uno con su test, y en las tablas de arriba. También opinó:
+
+- **En un proyecto personal pequeño, esto aporta poco** frente a un `CLAUDE.md` corto, buenos
+  tests, un hook que los pase y una revisión con contexto limpio. Se nota en lo que dura meses
+  o guarda datos de otros.
+- **El mayor riesgo es que el harness sea el proyecto.** Aconseja usarlo un mes sin tocarlo.
+- **Quitaría tres piezas.** `guard_config.py`: hecho. Media `guard_shell.py`: se queda, con las
+  falsas alarmas corregidas, y es la primera candidata si vuelve a molestar. Los mutantes: se
+  quedan, porque no corren si no se configuran.
+
+### Menor
+
+- `solo = true`, para pasos que comparten puerto o base de datos.
+- `Revision: 1` o `2` en el commit: así la señal de abajo se mide sin otro documento.
+- Un flujo de GitHub, si el proyecto está ahí: el hook solo pasa lo rápido, y solo cuando
+  trabaja Claude.
+- `/auditar` sale del revisor a su propia skill, y parte el repositorio si es grande.
+
 ## Qué se conserva de la v2, y por qué
 
-- **Los dos hooks de seguridad**: cada regla viene de un incidente, y ya eran la forma
+- **El hook de seguridad de la terminal**: cada regla viene de un incidente, y ya era la forma
   correcta (una comprobación, no un párrafo). Solo se ha arreglado el lanzador, que no
   encontraba el Python de `uv` y bloqueaba todos los comandos.
 - **La entrevista por rondas con recomendación**, el **catálogo** de arquitectura y la
@@ -111,15 +209,29 @@ acuerde. La v3 convierte en comprobación lo que puede y quita lo demás.
 
 ## En números
 
-| Instrucciones que se leen (palabras) | v2 | v3 |
-|---|---|---|
-| Siempre | 554 | 529 |
-| Sesión principal, al construir | 4.209 | 471 |
-| Agente que implementa | 991 | — |
-| Revisión (funcional y de seguridad) | 1.422 | 424 |
+| Instrucciones que se leen (palabras) | v2 | v3 | v3.1 |
+|---|---|---|---|
+| Siempre | 554 | 522 | 588 |
+| Sesión principal, al construir | 4.209 | 503 | 706 |
+| Agente que implementa | 991 | — | — |
+| Revisión (funcional y de seguridad) | 1.422 | 469 | 487 |
+| Solo con `/en-paralelo` | — | — | 747, y 259 cada agente |
+
+Ha crecido: es lo que cuestan usar el programa, saber cuándo delegar y qué hacer sin veredicto.
+Lo siguiente debería ser quitar, no añadir.
 
 En el proyecto de prueba, repetir la verificación completa sin cambios pasó de 7,4 s a
 0,8 s. Es un proyecto diminuto: en uno real, la diferencia es lo que tarden tus tests.
+
+Los mismos dos cambios pequeños, con las dos formas, en un proyecto de juguete:
+
+| | Trabajando | Coste |
+|---|---|---|
+| En serie, en la misma sesión | 178 s | 1,08 $ |
+| `/en-paralelo` | 98 s | 1,06 $ |
+
+Es **una** prueba de cada: indica que funciona y que ahorra tiempo, no cuánto. Que cueste lo
+mismo no es lo esperable en un proyecto grande, donde cada agente tiene más que leer.
 
 ## Lo que no está demostrado
 
@@ -131,12 +243,21 @@ En el proyecto de prueba, repetir la verificación completa sin cambios pasó de
   cambio de reglas y una capacidad: 137 s, 1,73 $). Encontró las tres contradicciones entre
   spec y código que se habían puesto a propósito y, en otro proyecto, las adaptaciones
   propias que había que conservar. Un proyecto grande costará más y dará sorpresas.
-- **No se ha probado** una revisión que rechace, ni `/arranque`, `/spec` y `/trampa` con una
-  persona contestando.
+- **De la v3.1 se ha probado con sesiones reales**, una vez cada cosa y en el mismo proyecto
+  de juguete: retomar un cambio a medias, los bloqueos de git, dos cambios en paralelo hasta
+  el commit, dos que dependen uno del otro (se negó a separarlos), una revisión con un fallo
+  plantado en un fichero nuevo (lo encontró, y otro real) y una spec contradictoria (paró a
+  preguntar). Los permisos los contestaba un script, no una persona.
+- **No se ha probado** juntar cambios que chocan, tres o cuatro a la vez, un agente que se
+  para a preguntar, que se acabe el límite a mitad, `/auditar`, el flujo de GitHub, ni
+  `/arranque` y `/trampa` con una persona contestando. En serie, los commits de la prueba no
+  llevaban la línea `Revision:`; se ha puesto la forma del mensaje, sin volver a probarla.
 - **Los estudios tienen límites.** Uno encontró que los ficheros de contexto encarecen más
   de un 20 % sin resolver más tareas [8], y otro, que ahorran tiempo, aunque no midió si las
   tareas quedaban bien [9]. Coinciden en lo práctico: pocas líneas y nada que ya se vea en
   el código.
+- **Nada de lo que cambió tras la revisión se ha usado en una sesión real**, solo con tests:
+  usar el programa antes de revisar, el aviso de código crítico y vaciar el plan tras el sí.
 - Que un test cite un requisito no prueba que lo compruebe. Por eso se escribe viéndolo
   fallar, y por eso existen el revisor y, en lo crítico, los mutantes.
 
@@ -148,7 +269,8 @@ En el proyecto de prueba, repetir la verificación completa sin cambios pasó de
 2. **Un error repetido sube por la escalera**: test o tipo, lint, hook y, solo al final, una
    línea en `CLAUDE.md`.
 3. **Dos señales de que va mal**: el revisor pide una segunda pasada en más de uno de cada
-   tres cambios (specs ambiguas), o `CLAUDE.md` y `flujo.md` juntos pasan de 150 líneas.
+   tres cambios (specs ambiguas; compara `git log --grep '^Revision: 2' --oneline` con
+   `'^Revision: 1'`), o `CLAUDE.md` y `flujo.md` juntos pasan de 150 líneas.
 
 ## Fuentes (consultadas el 2026-12-29)
 
@@ -164,6 +286,7 @@ En el proyecto de prueba, repetir la verificación completa sin cambios pasó de
 10. [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (equipo de Claude, 2026)
 11. [Building multi-agent systems](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them) (Anthropic, 2026)
 12. [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) (equipo de Claude, 2026)
+13. Documentación de Claude Code: [agentes en paralelo](https://code.claude.com/docs/en/agents), [worktrees](https://code.claude.com/docs/en/worktrees) y [hooks](https://code.claude.com/docs/en/hooks)
 
 También: [Harness engineering](https://openai.com/index/harness-engineering/) (OpenAI, 2026), de
 donde sale usar `CLAUDE.md` como mapa corto y pasar las normas al linter: probaron un único

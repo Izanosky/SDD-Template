@@ -8,6 +8,7 @@ siempre: no lo repitas aquí. -->
 
 ## Comandos
 
+- Preparar: `<instalar las dependencias en una copia recién hecha>`
 - Arrancar: `<…>`
 - Un solo test: `<…>`
 - Verificar: `bash .claude/verificar.sh` (con `--cierre`, todo)
